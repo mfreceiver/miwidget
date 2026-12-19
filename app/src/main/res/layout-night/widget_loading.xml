@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深色变体（UI设计 §9-7）：背景 / 文字对齐 Palette 夜间色（bg #F21C1C1E、textSec #FF9A9AA0）。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F21C1C1E">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="@string/widget_loading"
+        android:textColor="#FF9A9AA0"
+        android:textSize="14sp" />
+</FrameLayout>

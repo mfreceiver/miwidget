@@ -1,0 +1,13 @@
+# 复制为 local.properties 后按本机环境填写（local.properties 已在 .gitignore，严禁提交到 git）
+
+sdk.dir=<android-sdk>
+
+# Chelaile 通信签名盐值与 AES 密钥（源码公开常量，经 BuildConfig 注入，不入库明文）
+miwidget.chelaileSalt=<chelaile-salt>
+miwidget.chelaileSaltKey=<chelaile-salt-key>
+
+# Release 签名凭据不建议写入仓库，可通过环境变量或 Gradle property 提供：
+#   MIW_KEYSTORE=~/.android/app-release-shared.keystore
+#   MIW_KEYSTORE_PASSWORD=...
+#   MIW_KEY_ALIAS=release
+#   MIW_KEY_PASSWORD=...

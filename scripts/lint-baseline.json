@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "description": "Pre-existing lint warnings baseline for app:lintDebug. Zero errors allowed; deterministic rules must match exact count.",
+  "versionCheckRules": [
+    "AndroidGradlePluginVersion",
+    "GradleDependency",
+    "NewerVersionAvailable"
+  ],
+  "entries": [
+    {
+      "ruleId": "AndroidGradlePluginVersion",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"9.4.1\"",
+      "subject": "com.android.application",
+      "count": 1
+    },
+    {
+      "ruleId": "AndroidGradlePluginVersion",
+      "level": "warning",
+      "uri": "gradle/wrapper/gradle-wrapper.properties",
+      "snippet": "https\\://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+      "subject": "Gradle",
+      "count": 1
+    },
+    {
+      "ruleId": "ChromeOsAbiSupport",
+      "level": "warning",
+      "uri": "app/build.gradle.kts",
+      "snippet": "\"arm64-v8a\"",
+      "subject": "",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "app/build.gradle.kts",
+      "snippet": "compileSdk = 35",
+      "subject": "compileSdk",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.1.1\"",
+      "subject": "androidx.datastore:datastore-preferences",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.1.1\"",
+      "subject": "androidx.glance:glance-appwidget",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.1.1\"",
+      "subject": "androidx.glance:glance-material",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.15.0\"",
+      "subject": "androidx.core:core-ktx",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.9.3\"",
+      "subject": "androidx.activity:activity-compose",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"2.10.0\"",
+      "subject": "androidx.work:work-runtime-ktx",
+      "count": 1
+    },
+    {
+      "ruleId": "GradleDependency",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"2024.10.01\"",
+      "subject": "androidx.compose:compose-bom",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.7.3\"",
+      "subject": "org.jetbrains.kotlinx:kotlinx-serialization-json",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.9.0\"",
+      "subject": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.9.0\"",
+      "subject": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"1.9.0\"",
+      "subject": "org.jetbrains.kotlinx:kotlinx-coroutines-test",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"2.4.21\"",
+      "subject": "org.jetbrains.kotlin.android",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"2.4.21\"",
+      "subject": "org.jetbrains.kotlin.jvm",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"2.4.21\"",
+      "subject": "org.jetbrains.kotlin.plugin.compose",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"2.4.21\"",
+      "subject": "org.jetbrains.kotlin.plugin.serialization",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"4.12.0\"",
+      "subject": "com.squareup.okhttp3:mockwebserver",
+      "count": 1
+    },
+    {
+      "ruleId": "NewerVersionAvailable",
+      "level": "warning",
+      "uri": "gradle/libs.versions.toml",
+      "snippet": "\"4.12.0\"",
+      "subject": "com.squareup.okhttp3:okhttp",
+      "count": 1
+    },
+    {
+      "ruleId": "ObsoleteSdkInt",
+      "level": "warning",
+      "uri": "app/src/main/res/mipmap-anydpi-v26",
+      "snippet": "",
+      "subject": "",
+      "count": 1
+    },
+    {
+      "ruleId": "OldTargetApi",
+      "level": "warning",
+      "uri": "app/build.gradle.kts",
+      "snippet": "targetSdk = 34",
+      "subject": "",
+      "count": 1
+    },
+    {
+      "ruleId": "NestedWeights",
+      "level": "warning",
+      "uri": "app/src/main/res/layout-night/widget_preview_2x1.xml",
+      "snippet": "android:layout_weight=\"1\"",
+      "subject": "",
+      "count": 1
+    },
+    {
+      "ruleId": "NestedWeights",
+      "level": "warning",
+      "uri": "app/src/main/res/layout/widget_preview_2x1.xml",
+      "snippet": "android:layout_weight=\"1\"",
+      "subject": "",
+      "count": 1
+    },
+    {
+      "ruleId": "Overdraw",
+      "level": "warning",
+      "uri": "app/src/main/res/layout-night/widget_loading.xml",
+      "snippet": "android:background=\"#F21C1C1E\"",
+      "subject": "",
+      "count": 1
+    },
+    {
+      "ruleId": "Overdraw",
+      "level": "warning",
+      "uri": "app/src/main/res/layout/widget_loading.xml",
+      "snippet": "android:background=\"#F2FFFFFF\"",
+      "subject": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小组件转圈（替代 Glance CircularProgressIndicator 的系统默认粗环）：细环 + 扫描渐变彗尾，
+     由 ProgressBar 的 indeterminateDuration 驱动 level 旋转。颜色随深浅色资源限定符切换。 -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromDegrees="0"
+    android:toDegrees="360"
+    android:pivotX="50%"
+    android:pivotY="50%">
+    <shape
+        android:shape="ring"
+        android:innerRadiusRatio="2.667"
+        android:thicknessRatio="8"
+        android:useLevel="false">
+        <gradient
+            android:type="sweep"
+            android:useLevel="false"
+            android:startColor="#006E6E73"
+            android:centerColor="#556E6E73"
+            android:endColor="#FF6E6E73" />
+    </shape>
+</rotate>

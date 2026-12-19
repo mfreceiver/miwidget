@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:padding="4dp">
+    <aapt:attr name="android:background">
+        <shape android:shape="rectangle">
+            <solid android:color="#F21C1C1E" />
+            <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+        </shape>
+    </aapt:attr>
+
+    <FrameLayout
+        android:layout_width="28dp"
+        android:layout_height="match_parent"
+        android:layout_marginVertical="2dp">
+        <aapt:attr name="android:background">
+            <shape android:shape="rectangle">
+                <solid android:color="#1F3557" />
+                <corners android:radius="@android:dimen/system_app_widget_inner_radius" />
+            </shape>
+        </aapt:attr>
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/widget_open_bus_detail"
+            android:src="@drawable/ic_bus"
+            android:tint="#8AB4F8" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="5dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp">
+        <aapt:attr name="android:background">
+            <shape android:shape="rectangle">
+                <solid android:color="#262A34" />
+                <corners android:radius="@android:dimen/system_app_widget_inner_radius" />
+            </shape>
+        </aapt:attr>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/widget_preview_quota_name_1"
+                    android:textColor="#9A9AA0"
+                    android:textSize="11sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/widget_preview_quota_pct_1"
+                    android:textColor="#7AAEFF"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <ProgressBar
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="6dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:minHeight="0dp"
+                android:progress="48"
+                android:progressBackgroundTint="#458E93A0"
+                android:progressTint="#3377EB" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/widget_preview_quota_name_2"
+                    android:textColor="#9A9AA0"
+                    android:textSize="11sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/widget_preview_quota_pct_2"
+                    android:textColor="#FF6B60"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <ProgressBar
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="6dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:minHeight="0dp"
+                android:progress="91"
+                android:progressBackgroundTint="#458E93A0"
+                android:progressTint="#E54842" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

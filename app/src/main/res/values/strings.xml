@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MiWidget</string>
+    <string name="widget_label_2x1">通勤额度·条块</string>
+    <string name="widget_label_1x1">公交弹窗·按钮</string>
+    <string name="widget_desc_1x1">一键打开公交弹窗</string>
+    <string name="widget_desc">公交到站与订阅额度小组件</string>
+    <string name="widget_loading">加载中…</string>
+    <string name="widget_open_bus_detail">打开公交详情</string>
+    <string name="widget_preview_quota_name_1" translatable="false">GLM 5h</string>
+    <string name="widget_preview_quota_pct_1" translatable="false">48%</string>
+    <string name="widget_preview_quota_name_2" translatable="false">Codex 1w</string>
+    <string name="widget_preview_quota_pct_2" translatable="false">91%</string>
+</resources>

@@ -1,0 +1,22 @@
+*.iml
+.gradle
+/local.properties
+.idea
+.DS_Store
+/build
+**/build/
+/captures
+.externalNativeBuild
+.cxx
+*.keystore
+*.jks
+keystore.properties
+.signing/
+.kotlin/
+# 发版 APK 归档目录（DEV-ENV：release/ 例外入库则调整）
+/release/
+apk/
+__pycache__/
+docs-private/
+docs/业务数据*
+local.properties

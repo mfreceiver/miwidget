@@ -1,0 +1,68 @@
+# miwidget 开发环境、版本依赖与发版基线
+
+> 参照 dshdroid（`<dshdroid-repo>`）既有基线形成；本机已有 Android 构建环境
+> （JDK 25、`<android-sdk>`、AVD `dshdroid`），直接复用。
+
+## 开发环境（本机实测 2026-11-07）
+
+| 项 | 值 |
+| --- | --- |
+| JDK | OpenJDK 25.0.4.1（Ubuntu） |
+| Android SDK | `<android-sdk>`（local.properties 指向，勿进 git） |
+| 模拟器 AVD | `dshdroid`（复用现有） |
+| 构建 | `bash scripts/check.sh`（门禁全检） / `./gradlew assembleDebug` / `assembleRelease` |
+| 本地配置模板 | 复制 [../local.properties.example](../local.properties.example) 为 `local.properties` 后填写（勿入库） |
+
+## 版本基线（以 gradle/libs.versions.toml 与 app/build.gradle.kts 为准）
+
+| 依赖 | 版本 | 备注 |
+| --- | --- | --- |
+| AGP | 9.4.1 | `gradle.properties` 保留 `android.builtInKotlin=false` 与 `android.newDsl=false` |
+| Kotlin | 2.4.21 | `:core` 与 `:app` 均已开启 `allWarningsAsErrors` |
+| compileSdk / minSdk / targetSdk | 35 / 31 / 34 | Android 12+（MIUI / HyperOS） |
+| Glance | 1.1.1 | `glance-appwidget` + `glance-material` |
+| Jetpack Compose BOM | 2024.10.01 | 用于 `MainActivity` 配置页与 `DetailActivity` 详情弹窗，桌面组件仍为纯 Glance |
+| DataStore Preferences | 1.1.1 | 本地持久化配置与 `UiState` |
+| kotlinx-coroutines | 1.9.0 | 协程并发与测试 |
+| kotlinx-serialization-json | 1.7.3 | 配置与接口 JSON 编解码 |
+| OkHttp | 4.12.0 | chelaile / gpt-relay 请求 |
+| WorkManager | 2.10.0 | 仅作 Glance widget session 运行时依赖与 DB 兼容保留，业务不使用 Worker |
+
+AES/MD5 直接使用 JDK `javax.crypto` / `MessageDigest`，不引入第三方加密库。
+
+## 权限清单（AndroidManifest）
+
+- `INTERNET` / `ACCESS_NETWORK_STATE`
+- `RECEIVE_BOOT_COMPLETED`（开机 / 时区变化后重排闹钟）
+- `POST_NOTIFICATIONS`（Android 13+ 到站关注通知；拒绝后弹窗引导跳系统设置，不绕过权限）
+- `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_DATA_SYNC`（公交前台轮询关注）
+- ~~`SCHEDULE_EXACT_ALARM`~~ —— 2026-11-30 起移除：联网 / 重绘只用非精确闹钟，不再申请精确闹钟权限
+
+## 凭据与机密
+
+- chelaile 签名 salt / AES key：源码公开常量，但经 `local.properties` → `BuildConfig`
+  注入，仓库内不明文复述。
+- gpt-relay observer token（grpo-）：App 配置页输入存本地 DataStore，不进 git；
+- 签名密钥（release keystore）：`~/.android/` 下生成，构建 release 时由环境变量或 Gradle property 提供 `MIW_KEYSTORE`、`MIW_KEYSTORE_PASSWORD`、`MIW_KEY_ALIAS`、`MIW_KEY_PASSWORD`（不进 git，也不从 `local.properties` 读取）。
+
+## 发版流程（沿用 dshdroid 习惯）
+
+1. 语义化版本（SemVer），0.x 为开发期；
+2. 根目录 `CHANGELOG.md`（Keep a Changelog 格式），每次发版一段；
+3. release 流程：
+   1. 更新 CHANGELOG 与版本号（`app/build.gradle.kts` versionName/versionCode）；
+   2. `./gradlew assembleRelease` 出签名 APK；
+   3. APK 仅本地归档到 `apk/miwidget-<version>.apk`（`.gitignore` 已忽略 `apk/`）；**APK 一律不入 git**——不入库、不 `git add -f`、不刷新入库版 `latest.apk`（2026-11-12 已用 git-filter-repo 清除历史入库 APK 并 force push，勿再引入）；
+   4. `adb install -r` 真机安装，按 [TODO.md](TODO.md) 当前批次验收项走查；
+   5. 提交并打 tag `v<version>`，`git push origin master --tags --force`（历史已重写为干净单线，注意推送前 `git ls-remote` 核对无旧 tag 残留）；
+   6. **建 Gitea Release（远程 github.com/mfreceiver/miwidget，必须显式创建，push tag 不会自动生成）**：
+      - 凭据取 `gh auth / GITHUB_TOKEN` 作 `Authorization: token`（basic auth 备选）；
+      - `POST /api/v1/repos/mfreceiver/miwidget/releases`（tag_name/name/body 更新说明）；
+      - `POST /api/v1/repos/mfreceiver/miwidget/releases/<id>/assets`（multipart `attachment=@apk/miwidget-<version>.apk`）挂 APK 附件——**发布产物只经 release 附件分发，仓库内不出现任何 APK**；
+      - 完成后核对 Releases 页面 tag + 附件齐全。
+4. 侧载分发即 Release 页下载 / adb / 文件传输，无商店流程。
+
+## git 纪律
+
+- `local.properties`、`*.apk`（任何位置，包括 `apk/` 归档目录）、keystore 不进 git（.gitignore 覆盖 `apk/`，禁止 `git add -f`）；
+- TODO 条目完成即删（见 [TODO.md](TODO.md) 头注），历史看 git log 与 CHANGELOG。

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 公交关注（前台服务轮询 + 到站 / 异常通知） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <!-- 保留系统备份能力（用户明确保留，便于换机恢复）；
+         TODO(P2): 额度 URL 校验（https + 可解析）；行程导出走系统分享。 -->
+    <application
+        android:name="com.mar.miwidget.app.MiwidgetApplication"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <!-- 批次 3：配置入口（行程管理 + 调试日志），与 DetailActivity 均使用 Compose UI（桌面小组件保持纯 Glance） -->
+        <activity
+            android:name="com.mar.miwidget.ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 详情弹窗（v2 §3）：透明 Dialog 主题，widget 点击 actionStartActivity 打开。
+             不能加 noHistory：申请通知权限时系统弹窗会盖住本 Activity，noHistory 会在其失焦时把它销毁。 -->
+        <activity
+            android:name="com.mar.miwidget.ui.dialog.DetailActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/DetailDialogTheme" />
+
+        <!-- 2×1 条块 widget：左列公交按钮（开弹窗不拉取）+ 右列常驻额度（启用项前 2 个） -->
+        <receiver
+            android:name="com.mar.miwidget.ui.half.MiWidget2x1Receiver"
+            android:exported="false"
+            android:label="@string/widget_label_2x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/miwidget_2x1_info" />
+        </receiver>
+
+        <!-- 1×1 按钮小组件：应用图标按钮，点击开公交弹窗（不拉取） -->
+        <receiver
+            android:name="com.mar.miwidget.ui.one.MiWidget1x1Receiver"
+            android:exported="false"
+            android:label="@string/widget_label_1x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/miwidget_1x1_info" />
+        </receiver>
+
+        <!-- Independent render and fetch wake-ups. -->
+        <receiver
+            android:name="com.mar.miwidget.work.RerenderReceiver"
+            android:exported="false" />
+
+        <!-- 公交关注：前台轮询 Chelaile，命中区间发高优通知；行程改动 / 删除即时停服 -->
+        <service
+            android:name="com.mar.miwidget.work.BusTrackingService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Restore wake-ups after boot or wall-clock changes (alarms are inexact; no exact-alarm permission). -->
+        <receiver
+            android:name="com.mar.miwidget.work.BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

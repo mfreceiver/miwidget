@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="6dp">
+    <aapt:attr name="android:background">
+        <shape android:shape="rectangle">
+            <solid android:color="#F21C1C1E" />
+            <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+        </shape>
+    </aapt:attr>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <aapt:attr name="android:background">
+            <shape android:shape="rectangle">
+                <solid android:color="#1F3557" />
+                <corners android:radius="14dp" />
+            </shape>
+        </aapt:attr>
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/widget_open_bus_detail"
+            android:src="@drawable/ic_bus"
+            android:tint="#8AB4F8" />
+    </FrameLayout>
+</FrameLayout>
