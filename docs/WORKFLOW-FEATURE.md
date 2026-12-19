@@ -58,4 +58,4 @@
 2. **真机 / 模拟器验收（严守共享设备纪律）**：
    - 严禁未经用户明确授权自行操作共享模拟器 `dshdroid`（`emulator-5554`）。
    - 向用户清晰列出本次“需在真机/模拟器确认的项”（按 [../SMOKE_TESTS.md](../SMOKE_TESTS.md)），由用户实测或明确授权后再执行对应设备命令。
-3. **版本发布**：达到发版节点时按 [DEV-ENV.md](DEV-ENV.md) 更新 `CHANGELOG.md` 与 `app/build.gradle.kts` 版本号，构建签名 release APK 并挂载至 Gitea Release；除非用户明确指示跳过人工端到端测试直接发版，否则不跨过验收步骤。
+3. **版本发布**：达到发版节点时按 [DEV-ENV.md](DEV-ENV.md) 更新 `CHANGELOG.md` 与 `app/build.gradle.kts` 版本号，构建签名 release APK 并挂载至 GitHub Release；除非用户明确指示跳过人工端到端测试直接发版，否则不跨过验收步骤。

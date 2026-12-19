@@ -19,7 +19,7 @@
 - **模块隔离**：`:core` 保持纯 JVM，严禁引入 `android.*` / `androidx.*` 或 Gradle Android 插件依赖。
 - **包依赖方向**：`:app` 中 `data` 不得依赖 `work` / `ui*`；`config` 不得依赖 `ui*` / `data` / `work`；全源码保持 0 跨包循环依赖（与 [scripts/check_lib.py](scripts/check_lib.py) 阻断规则一致）。
 - **配置防覆盖**：`DataStore` 配置解析遇到损坏 JSON、未加引号字面量或非预期顶层容器时必须抛出 `ConfigFormatException` 并保留原始存储内容，禁止用默认值静默覆写；后台持续订阅 `Flow` 需妥善重订阅退避而非向无保护作用域抛出未捕获崩溃。
-- **密钥、凭据与构建物**：严禁将 `local.properties`、`*.apk`、`*.keystore`、真实 `grpo-` token 或 Chelaile 明文盐值写入 git 跟踪文件；读取本机 `pass`（`android/release-shared/*`、`gitea/vectory-18443-token`）或本地密钥文件时，仅可在子进程环境变量/内存中传递给构建或发布工具，**严禁回显、打印进输出日志或写入任何临时报告**。
+- **密钥、凭据与构建物**：严禁将 `local.properties`、`*.apk`、`*.keystore`、真实 `grpo-` token 或 Chelaile 明文盐值写入 git 跟踪文件；读取本机 `pass`（`android/release-shared/*`）或 GitHub / 本地凭据时，仅可在子进程环境变量/内存中传递给构建或发布工具，**严禁回显、打印进输出日志或写入任何临时报告**。
 
 ## 任务执行与测试纪律
 
@@ -41,7 +41,7 @@ bash scripts/check.sh
 门禁涵盖 secrets/产物检查、`:core` 与图层依赖校验、`:core:test`、`:app:testDebugUnitTest`（0 失败 0 跳过）、`:app:lintDebug`（0 error 且无超出 [scripts/lint-baseline.json](scripts/lint-baseline.json) 的告警）以及 `:app:assembleDebug`；若代码修复了基线内的确定性 lint 告警，需同步更新 `scripts/lint-baseline.json`。真机/模拟器人工验证步骤按 [SMOKE_TESTS.md](SMOKE_TESTS.md) 列明交付。
 
 - **Release / R8 核验**：若新增 `@Serializable` 模型、Manifest 组件或涉及反射的第三方依赖，须核查 `app/proguard-rules.pro` 并在签名凭据可用时验证 `./gradlew assembleRelease`（开启 R8 混淆与资源收缩）。
-- **发版操作**：仅在用户明确指令下按 [docs/DEV-ENV.md](docs/DEV-ENV.md) 执行签名打包、打 tag 与 Gitea Release 上传；即使按用户指令跳过人工真机/模拟器端到端验收直接发版，修改版本号与 `CHANGELOG.md` 后仍须通过 `bash scripts/check.sh`。
+- **发版操作**：仅在用户明确指令下按 [docs/DEV-ENV.md](docs/DEV-ENV.md) 执行签名打包、打 tag 与 GitHub Release 上传；即使按用户指令跳过人工真机/模拟器端到端验收直接发版，修改版本号与 `CHANGELOG.md` 后仍须通过 `bash scripts/check.sh`。
 
 ## 提交信息
 

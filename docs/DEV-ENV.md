@@ -54,11 +54,10 @@ AES/MD5 直接使用 JDK `javax.crypto` / `MessageDigest`，不引入第三方�
    2. `./gradlew assembleRelease` 出签名 APK；
    3. APK 仅本地归档到 `apk/miwidget-<version>.apk`（`.gitignore` 已忽略 `apk/`）；**APK 一律不入 git**——不入库、不 `git add -f`、不刷新入库版 `latest.apk`（2026-11-12 已用 git-filter-repo 清除历史入库 APK 并 force push，勿再引入）；
    4. `adb install -r` 真机安装，按 [TODO.md](TODO.md) 当前批次验收项走查；
-   5. 提交并打 tag `v<version>`，`git push origin master --tags --force`（历史已重写为干净单线，注意推送前 `git ls-remote` 核对无旧 tag 残留）；
-   6. **建 Gitea Release（远程 github.com/mfreceiver/miwidget，必须显式创建，push tag 不会自动生成）**：
-      - 凭据取 `gh auth / GITHUB_TOKEN` 作 `Authorization: token`（basic auth 备选）；
-      - `POST /api/v1/repos/mfreceiver/miwidget/releases`（tag_name/name/body 更新说明）；
-      - `POST /api/v1/repos/mfreceiver/miwidget/releases/<id>/assets`（multipart `attachment=@apk/miwidget-<version>.apk`）挂 APK 附件——**发布产物只经 release 附件分发，仓库内不出现任何 APK**；
+   5. 提交并打 tag `v<version>`，`git push origin master --tags`（仓库已于 2026-12 迁移至 GitHub `mfreceiver/miwidget`，单提交无旧历史，推送须使用 noreply 邮箱 `16054496+mfreceiver@users.noreply.github.com`）；
+   6. **建 GitHub Release（`github.com/mfreceiver/miwidget`，必须显式创建，push tag 不会自动生成）**：
+      - 推荐使用 `gh release create v<version> apk/miwidget-<version>.apk --title "v<version>" --notes-file ...`（复用本机 `gh auth` 登录态）；
+      - **发布产物只经 GitHub Release 附件分发，仓库内不出现任何 APK**；
       - 完成后核对 Releases 页面 tag + 附件齐全。
 4. 侧载分发即 Release 页下载 / adb / 文件传输，无商店流程。
 
