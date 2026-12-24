@@ -95,7 +95,7 @@ class BusBellTest {
     fun `关注栏 关注中三段 未关注只有静态参数 权限中止只留原因`() {
         val zone = ZoneId.of("Asia/Shanghai")
         val polledAt = ZonedDateTime.of(2026, 12, 16, 13, 33, 0, 0, zone).toInstant().toEpochMilli()
-        // 活动（按车 N=1）：身份 / 实时状态 / 「HH:mm 更新 · 参数」
+        // 活动（按车 N=1）：身份 / 实时状态 / 右侧更新时间与参数
         val active = trackingBarText(
             byBus.copy(polledAt = polledAt, watch = listOf(WatchBus("B8", "a1", 26, 6, TrackedBusStatus.APPROACHING))),
             prefs, zone = zone,
@@ -103,10 +103,10 @@ class BusBellTest {
         assertTrue(active.active)
         assertEquals("标记 1 辆 · 上班", active.title)
         assertEquals("B8 还有6站 26分", active.status)
-        assertEquals("13:33 更新 · 8 分内提醒 · 每 1 分查询", active.meta)
+        assertEquals("13:33 更新\n8 分内提醒\n每 1 分查询", active.meta)
         assertFalse(active.permissionStopped)
         assertEquals(Ink.Blue, active.tone)
-        // 整行程：身份 / 各线最近一辆 / 「HH:mm 更新 · 参数」
+        // 整行程：身份 / 各线最近一辆 / 右侧更新时间与参数
         val whole = trackingBarText(
             TrackingState(
                 phase = TrackingPhase.TRACKING, tripId = "am", tripName = "上班", minMinutes = 3, maxMinutes = 8, intervalMinutes = 1,
@@ -116,32 +116,32 @@ class BusBellTest {
         )
         assertEquals("关注整个行程 · 上班", whole.title)
         assertEquals("B8 5分", whole.status)
-        assertEquals("13:33 更新 · 3–8 分提醒 · 每 1 分查询", whole.meta)
+        assertEquals("13:33 更新\n3–8 分提醒\n每 1 分查询", whole.meta)
         // polledAt == 0：状态「查询中…」，meta 无时间
         val pending = trackingBarText(byBus, prefs, zone = zone)
         assertEquals("标记 1 辆 · 上班", pending.title)
         assertEquals("查询中…", pending.status)
-        assertEquals("8 分内提醒 · 每 1 分查询", pending.meta)
+        assertEquals("8 分内提醒\n每 1 分查询", pending.meta)
         // 按车首轮全线失败：状态给「查询失败」，仍然没有「HH:mm 更新」（与通知的判定一致）
         val failedFirst = trackingBarText(
             byBus.copy(watch = listOf(WatchBus("B8", "a1", null, null, null, failed = true))),
             prefs, zone = zone,
         )
         assertEquals("B8 查询失败", failedFirst.status)
-        assertEquals("8 分内提醒 · 每 1 分查询", failedFirst.meta)
+        assertEquals("8 分内提醒\n每 1 分查询", failedFirst.meta)
         // ERROR：status = 失败文案，meta 不带「HH:mm 更新」（避免与连续失败自相矛盾）
         val error = trackingBarText(byBus.copy(phase = TrackingPhase.ERROR, consecutiveFailures = 3, polledAt = polledAt), prefs, zone = zone)
         assertTrue(error.active)
         assertEquals("关注异常 · 上班", error.title)
         assertEquals("连续 3 次查询失败，仍在每1分重试", error.status)
-        assertEquals("8 分内提醒 · 每 1 分查询", error.meta)
+        assertEquals("8 分内提醒\n每 1 分查询", error.meta)
         assertEquals(Ink.Amber, error.tone)
         // 未关注：title 未在关注，status 空，meta 全静态（措辞与活动态整行程参数一致，开关前后不跳变）
         val idle = trackingBarText(null, prefs, zone = zone)
         assertFalse(idle.active)
         assertEquals("未在关注", idle.title)
         assertEquals("", idle.status)
-        assertEquals("3–8 分提醒 · 每 1 分查询", idle.meta)
+        assertEquals("3–8 分提醒\n每 1 分查询", idle.meta)
         assertEquals(Ink.Secondary, idle.tone)
         assertEquals(idle, trackingBarText(TrackingState(), prefs, zone = zone))
         // 权限中止：status = 原因，meta 空

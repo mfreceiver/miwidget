@@ -8,6 +8,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +48,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -84,7 +85,7 @@ import java.time.ZoneId
  * 顶部关注栏三段文案（按变化频率分层）：
  * - [title] 身份（按车「标记 N 辆 · 行程」/ 整行程「关注整个行程 · 行程」/ 异常 / 未关注）；
  * - [status] 实时状态（各车位置 / 查询中 / 连续失败 / 权限中止原因）；
- * - [meta] 新鲜度 + 参数（「HH:mm 更新 · N 分内提醒 · 每 X 分查询」），ERROR 态不带时间。
+ * - [meta] 右栏的更新时间、提醒范围与查询频率，ERROR 态不带时间。
  */
 internal data class TrackingBarText(
     val title: String,
@@ -110,7 +111,7 @@ internal fun trackingBarText(
             title = BusTrackingNotifications.ongoingTitle(tracking),
             status = BusTrackingNotifications.ongoingText(tracking),
             // ERROR 态不显示「HH:mm 更新」：上一轮成功的时刻与「连续失败」放在一起会自相矛盾
-            meta = BusTrackingNotifications.trackingParams(tracking),
+            meta = trackingBarMeta(tracking, zone),
             active = true,
             tone = Ink.Amber,
         )
@@ -134,7 +135,7 @@ internal fun trackingBarText(
         TrackingBarText(
             title = "未在关注",
             status = "",
-            meta = "${prefs.minMinutes}–${prefs.maxMinutes} 分提醒 · 每 ${prefs.intervalMinutes} 分查询",
+            meta = trackingParamsText(prefs.minMinutes, prefs.maxMinutes, prefs.intervalMinutes),
             active = false,
             tone = Ink.Secondary,
         )
@@ -146,10 +147,18 @@ private fun trackingBarStatus(tracking: TrackingState): String =
         if (tracking.polledAt <= 0L) "查询中…" else BusTrackingNotifications.trackingIdentity(tracking)
     }
 
-/** 关注栏第三行：最近一轮轮询时刻 + 参数；首轮未查完只有参数。 */
+private fun trackingParamsText(min: Int?, max: Int, interval: Int): String {
+    val window = if (min == null) "$max 分内提醒" else "$min–$max 分提醒"
+    return "$window\n每 $interval 分查询"
+}
+
 private fun trackingBarMeta(tracking: TrackingState, zone: ZoneId): String {
-    val stamp = BusTrackingNotifications.ongoingWhen(tracking)?.let { "${BusTrackingNotifications.hhmm(it, zone)} 更新 · " }.orEmpty()
-    return stamp + BusTrackingNotifications.trackingParams(tracking)
+    val params = trackingParamsText(
+        tracking.minMinutes.takeUnless { tracking.isByBus }, tracking.maxMinutes, tracking.intervalMinutes,
+    )
+    if (tracking.phase == TrackingPhase.ERROR) return params
+    val stamp = BusTrackingNotifications.ongoingWhen(tracking) ?: return params
+    return "${BusTrackingNotifications.hhmm(stamp, zone)} 更新\n$params"
 }
 
 /** 行程 chip 的关注状态：实心铃铛只表示整行程被关注；按车关注只记标记数，不加任何符号。 */
@@ -673,7 +682,7 @@ private fun ArrivalLabel(row: ArrivalLine, modifier: Modifier = Modifier) {
     )
 }
 
-/** 顶部关注栏：标题 / 实时状态 / 更新时刻 + 参数三行（空段不画），权限被关中止时给出恢复通知入口；整行可点 → 打开全局预设对话框。 */
+/** 顶部关注栏：左侧身份与车况，右侧更新时间与参数，权限被关中止时给出恢复通知入口；整行可点 → 打开全局预设对话框。 */
 @Composable
 private fun TrackingBar(
     text: TrackingBarText,
@@ -689,8 +698,8 @@ private fun TrackingBar(
             .background(chipBg())
             .clickable(
                 role = Role.Button,
-                onClickLabel = if (text.permissionStopped && onOpenNotificationSettings != null) "开启通知" else "关注设置",
-                onClick = if (text.permissionStopped && onOpenNotificationSettings != null) onOpenNotificationSettings else onOpenPrefs,
+                onClickLabel = "关注设置",
+                onClick = onOpenPrefs,
             )
             .heightIn(min = 48.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -701,28 +710,37 @@ private fun TrackingBar(
             contentDescription = null, tint = ink(text.tone), modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink(text.tone),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            if (text.status.isNotEmpty()) {
-                // 权限被关中止时原因较长（可能带线路明细），字号略小、多给一行
-                Text(
-                    text.status, fontSize = if (text.permissionStopped) 12.sp else 13.sp, fontWeight = FontWeight.Medium, color = ink(text.tone),
-                    maxLines = if (text.permissionStopped) 3 else 2, overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (text.meta.isNotEmpty()) {
-                Text(text.meta, fontSize = 11.sp, color = outline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val scale = LocalDensity.current.fontScale
+            val stacked = scale >= 1.3f || maxWidth < 204.dp * scale
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink(text.tone),
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                    if (text.status.isNotEmpty()) {
+                        Text(
+                            text.status, fontSize = if (text.permissionStopped) 12.sp else 13.sp,
+                            fontWeight = FontWeight.Medium, color = ink(text.tone),
+                            maxLines = if (text.permissionStopped) 3 else 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (stacked && text.meta.isNotEmpty()) {
+                        Text(text.meta.replace("\n", " · "), fontSize = 11.sp, lineHeight = 15.sp, color = outline)
+                    }
+                }
+                if (!stacked && text.meta.isNotEmpty()) {
+                    Text(
+                        text.meta, modifier = Modifier.padding(start = 6.dp), textAlign = TextAlign.End,
+                        fontSize = 11.sp, lineHeight = 15.sp, color = outline,
+                    )
+                }
             }
         }
         if (text.permissionStopped && onOpenNotificationSettings != null) {
             Spacer(Modifier.width(6.dp))
             FilledTonalButton(onClick = onOpenNotificationSettings) { Text("恢复通知") }
-        }
-        IconButton(onClick = onOpenPrefs, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Filled.Settings, contentDescription = "关注设置", tint = outline, modifier = Modifier.size(16.dp))
         }
     }
 }
