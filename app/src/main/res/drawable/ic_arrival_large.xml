@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="64dp" android:height="64dp" />
+            <solid android:color="@color/arrival_accent" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_bus" android:gravity="center"
+        android:width="48dp" android:height="48dp" />
+</layer-list>

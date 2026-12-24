@@ -13,6 +13,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import com.mar.miwidget.R
 import com.mar.miwidget.data.DetailContract
 import com.mar.miwidget.data.OpenIntent
@@ -347,6 +348,9 @@ object BusTrackingNotifications {
     ): NotifyResult {
         val text = arrivalText(hits)
         val notification = alert(context)
+            .setSmallIcon(R.drawable.ic_arrival)
+            .setColor(ContextCompat.getColor(context, R.color.arrival_accent))
+            .setLargeIcon(ContextCompat.getDrawable(context, R.drawable.ic_arrival_large)?.toBitmap())
             .setContentTitle(arrivalTitle(state))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
