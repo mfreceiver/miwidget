@@ -56,7 +56,7 @@
 2. **数据读写与协调**：`ExperienceEngine` 汇总 `DataStoreTripConfigPersistence`、`QuotaSettings`、`QuotaDisplaySettings` 与 `StateStore`，通过 `RequestCoordinator` 接纳来自弹窗/定时器的刷新请求，调用 `:core` 客户端并将结果写回 `StateStore`，再按退避/新鲜度计划更新 `TimepointScheduler`（联网）与 `RerenderScheduler`（重绘）及小组件 `Widgets.signal()`。
 3. **小组件展示与交互**：
    - `1×1` (`MiWidget1x1`) 与 `2×1` (`MiWidget2x1`) 均从 `Experience.inputs(context)` 订阅投影；两者的公交入口按钮均传递 `OpenIntent.OpenOnly` 打开 `DetailActivity` 展示缓存，不主动触发自动拉取，由用户在弹窗内手动刷新。
-4. **公交前台关注**：用户可在公交详情弹窗内开启/停止单行程关注，由 `BusTrackingService` 启动前台通知并驱动 `BusTrackingEngine` 按周期轮询 Chelaile，当车次进入预设预计到站分钟区间（`[minMinutes, maxMinutes]`）或连续失败时发出高优先级通知。弹窗车次行另提供行铃铛（**按车关注**，最多 3 辆，见 [DECISIONS.md](DECISIONS.md) ADR-10）：只查询标记车所在线路（标记车须在当前行程线路上，否则拒绝标记），任一标记车分钟数 `≤ maxMinutes` 即响铃并结束；标记车全部过站 / 失联时静默结束并补一条静默通知（id `2004`）。常驻通知与弹窗关注栏的文案按变化频率分层呈现（实时状态 > 身份与新鲜度 > 参数）：折叠态只放身份与各车位置（过站 / 暂未查到 / 查询失败），参数行只在通知展开态出现，查询时刻交给系统时间戳（`setWhen(polledAt)`）与关注栏的「HH:mm 更新」。关注栏左侧显示身份与车况，右侧显示更新时间及参数，空间不足时改为上下排列；按车期间被标记的行置顶，点行程铃铛把会话升级为整行程（见 ADR-10「呈现分层」）。
+4. **公交前台关注**：用户可在公交详情弹窗内开启/停止单行程关注，由 `BusTrackingService` 启动前台通知并驱动 `BusTrackingEngine` 按周期轮询 Chelaile，当车次进入预设预计到站分钟区间（`[minMinutes, maxMinutes]`）或连续失败时分别通过「公交到站提醒」（默认长短长震动）和「公交查询失败」渠道发出通知。弹窗车次行另提供行铃铛（**按车关注**，最多 3 辆，见 [DECISIONS.md](DECISIONS.md) ADR-10）：只查询标记车所在线路（标记车须在当前行程线路上，否则拒绝标记），任一标记车分钟数 `≤ maxMinutes` 即响铃并结束；标记车全部过站 / 失联时静默结束并补一条静默通知（id `2004`）。常驻通知与弹窗关注栏的文案按变化频率分层呈现（实时状态 > 身份与新鲜度 > 参数）：折叠态只放身份与各车位置（过站 / 暂未查到 / 查询失败），参数行只在通知展开态出现，查询时刻交给系统时间戳（`setWhen(polledAt)`）与关注栏的「HH:mm 更新」。关注栏左侧显示身份与车况，右侧显示更新时间及参数，空间不足时改为上下排列；按车期间被标记的行置顶，点行程铃铛把会话升级为整行程（见 ADR-10「呈现分层」）。
 
 ## 3. 安全与构建配置
 

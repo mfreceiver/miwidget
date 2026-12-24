@@ -29,6 +29,16 @@ import java.io.IOException
 /** 阶段二（2.1–2.4）Bug 复现与行为契约测试。 */
 class BusTrackingPhase2Test {
 
+    @Test
+    fun `到站独立渠道默认一组长短长且继承旧渠道震动开关`() {
+        assertFalse(BusTrackingNotifications.CHANNEL_ARRIVAL == BusTrackingNotifications.CHANNEL_ERROR)
+        assertEquals("bus_tracking_alert", BusTrackingNotifications.CHANNEL_ERROR)
+        val pattern = listOf(0L, 600L, 200L, 180L, 200L, 600L)
+        assertEquals(pattern, BusTrackingNotifications.arrivalVibration(null)?.toList())
+        assertEquals(pattern, BusTrackingNotifications.arrivalVibration(true)?.toList())
+        assertNull(BusTrackingNotifications.arrivalVibration(false))
+    }
+
     @After
     fun cleanup() {
         BusTrackingStore.reset()
@@ -523,6 +533,7 @@ class BusTrackingPhase2Test {
         assertTrue(bar.permissionStopped)
         assertFalse(bar.title.contains("已命中"))
         assertEquals(notice!!.message, bar.status)
+        assertTrue(bar.status.contains("公交查询失败渠道已关闭"))
         assertEquals("", bar.meta)
     }
 

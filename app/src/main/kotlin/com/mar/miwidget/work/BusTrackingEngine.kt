@@ -1545,7 +1545,7 @@ class BusTrackingController(
                             tripId = currentLive.tripId,
                             tripName = currentLive.tripName,
                             hits = emptyList(),
-                            message = "连续 ${currentLive.consecutiveFailures} 次查询失败，但通知权限或到站渠道已关闭，无法发出异常提醒",
+                            message = "连续 ${currentLive.consecutiveFailures} 次查询失败，但通知权限或公交查询失败渠道已关闭，无法发出异常提醒",
                             at = wallNow,
                         )
                         synchronized(stateLock) {

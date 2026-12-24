@@ -84,18 +84,19 @@ internal class SessionNoticeMarker {
 }
 
 /**
- * 公交关注的两个通知渠道与四条通知：
+ * 公交关注的三个通知渠道与四条通知：
  * - [CHANNEL_ONGOING]（低重要性、静默）常驻前台通知 [NOTIF_ID_ONGOING]：`ongoing` + `onlyAlertOnce`，
  *   正常态 / 异常态两种文案（折叠态只放实时状态与身份，参数行仅在展开态 BigTextStyle；时间戳 = 最近一轮轮询时刻），
  *   带「停止」动作（[BusTrackingService.ACTION_STOP]），点正文打开弹窗；
- * - [CHANNEL_ALERT]（高重要性、响铃 / 震动 / 横幅）：到站命中 [NOTIF_ID_ARRIVAL]、连续失败 [NOTIF_ID_ERROR]，
+ * - [CHANNEL_ARRIVAL] 到站命中 [NOTIF_ID_ARRIVAL]、[CHANNEL_ERROR] 连续失败 [NOTIF_ID_ERROR]，
  *   均 `autoCancel`，点开弹窗并选中对应行程。
  *
  * 文案全部是纯函数（便于单测），Android 部分只在 build / notify 里。
  */
 object BusTrackingNotifications {
     const val CHANNEL_ONGOING = "bus_tracking_ongoing"
-    const val CHANNEL_ALERT = "bus_tracking_alert"
+    const val CHANNEL_ARRIVAL = "bus_tracking_arrival"
+    const val CHANNEL_ERROR = "bus_tracking_alert"
 
     const val NOTIF_ID_ONGOING = 2001
     const val NOTIF_ID_ARRIVAL = 2002
@@ -218,7 +219,11 @@ object BusTrackingNotifications {
 
     // ---- 渠道 / 通知 ----
 
-    /** 创建两个渠道（幂等；已存在时只更新名称与描述）。 */
+    /** 首项为延迟，之后交替为震动和停顿时长（毫秒）。null 表示旧渠道不存在，默认开启。 */
+    internal fun arrivalVibration(previouslyEnabled: Boolean?): LongArray? =
+        if (previouslyEnabled == false) null else longArrayOf(0, 600, 200, 180, 200, 600)
+
+    /** 原共享渠道保留给查询失败。仅首次创建到站渠道时继承旧设置，之后由系统管理。 */
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
@@ -227,19 +232,33 @@ object BusTrackingNotifications {
                 setShowBadge(false)
             },
         )
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ALERT, "公交到站提醒", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "车辆即将到站、关注连续失败"
-                enableVibration(true)
-                setSound(
-                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-            },
-        )
+        val previous = manager.getNotificationChannel(CHANNEL_ERROR)
+        val defaultSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        if (manager.getNotificationChannel(CHANNEL_ARRIVAL) == null) {
+            val importance = previous?.importance ?: NotificationManager.IMPORTANCE_HIGH
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ARRIVAL, "公交到站提醒", importance).apply {
+                    description = "车辆即将到站，默认长短长震动"
+                    vibrationPattern = arrivalVibration(previous?.shouldVibrate())
+                    // 已有渠道的 null 铃声表示用户选择了静音。
+                    if (previous == null) setSound(defaultSound, attributes)
+                    else setSound(previous.sound, previous.audioAttributes)
+                },
+            )
+        }
+        val error = previous ?: NotificationChannel(
+            CHANNEL_ERROR, "公交查询失败", NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            enableVibration(true)
+            setSound(defaultSound, attributes)
+        }
+        error.name = "公交查询失败"
+        error.description = "公交关注连续查询失败"
+        manager.createNotificationChannel(error)
     }
 
     /** `startForeground` 必须同步调用的占位通知：读配置之前先满足前台服务要求。 */
@@ -347,7 +366,7 @@ object BusTrackingNotifications {
         shouldPost: () -> Boolean = { true },
     ): NotifyResult {
         val text = arrivalText(hits)
-        val notification = alert(context)
+        val notification = alert(context, CHANNEL_ARRIVAL)
             .setSmallIcon(R.drawable.ic_arrival)
             .setColor(ContextCompat.getColor(context, R.color.arrival_accent))
             .setLargeIcon(ContextCompat.getDrawable(context, R.drawable.ic_arrival_large)?.toBitmap())
@@ -358,7 +377,7 @@ object BusTrackingNotifications {
             .build()
         return notify(
             context = context,
-            channelId = CHANNEL_ALERT,
+            channelId = CHANNEL_ARRIVAL,
             id = NOTIF_ID_ARRIVAL,
             notification = notification,
             shouldPost = shouldPost,
@@ -375,14 +394,14 @@ object BusTrackingNotifications {
         ownerId: Long = nextErrorOwnerId(),
         shouldPost: () -> Boolean = { true },
     ): NotifyResult {
-        val notification = alert(context)
+        val notification = alert(context, CHANNEL_ERROR)
             .setContentTitle(errorTitle(state))
             .setContentText(errorText(state))
             .setContentIntent(detailIntent(context, state.tripId, REQUEST_ERROR))
             .build()
         return notify(
             context = context,
-            channelId = CHANNEL_ALERT,
+            channelId = CHANNEL_ERROR,
             id = NOTIF_ID_ERROR,
             notification = notification,
             shouldPost = shouldPost,
@@ -461,8 +480,8 @@ object BusTrackingNotifications {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
 
     /** 高优：响铃 / 震动 / 横幅由渠道重要性决定，通知本身不静默。 */
-    private fun alert(context: Context): NotificationCompat.Builder =
-        NotificationCompat.Builder(context, CHANNEL_ALERT)
+    private fun alert(context: Context, channelId: String): NotificationCompat.Builder =
+        NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_bus)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
