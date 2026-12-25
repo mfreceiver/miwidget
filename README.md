@@ -1,5 +1,7 @@
 # miwidget — 小米桌面小组件（公交到站 + 订阅额度）
 
+[![Release](https://img.shields.io/github/v/release/mfreceiver/miwidget?display_name=tag&sort=semver)](https://github.com/mfreceiver/miwidget/releases)
+
 个人侧载使用的 Android 桌面小组件（原生 AppWidget / Jetpack Glance），运行于小米
 MIUI/HyperOS 桌面。**不上架商店、不走小米官方 Widget 接入**（个人使用无需企业账号，
 原生路线已确认满足全部需求，见 [docs/调研与可行性报告.md](docs/调研与可行性报告.md)）。
