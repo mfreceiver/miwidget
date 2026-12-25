@@ -42,8 +42,8 @@ android {
         applicationId = "dev.mar.miwidget"
         minSdk = 31
         targetSdk = 34
-        versionCode = 35
-        versionName = "0.14.2"
+        versionCode = 36
+        versionName = "0.14.3"
 
         // 通信盐值经 local.properties 注入（不入库）。额度凭证无内置种子，全部由用户在设置页录入。
         buildConfigField("String", "CHELAILE_SALT", "\"${secret("miwidget.chelaileSalt")}\"")

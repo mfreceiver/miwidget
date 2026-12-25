@@ -242,6 +242,10 @@ internal fun busBell(
     return BusBell(tracked = false, enabled = markable && !full, onClickLabel = "关注${row.line}这辆车", stateDescription = state)
 }
 
+/** 铃铛列只在调用方提供行铃铛回调且至少一行有车辆标识时预留，避免整列为空占位。 */
+internal fun showBellColumn(rows: List<ArrivalLine>, bellsEnabled: Boolean): Boolean =
+    bellsEnabled && rows.any { it.busId != null }
+
 /**
  * 公交弹窗：关注摘要栏（可选）、行程查询入口、车次列表和固定的底部状态行。
  * 画面全部来自 [BusDialogModel]（由 DialogProjection 推导）；本 composable 只排版、配色，
@@ -447,12 +451,14 @@ private fun ResultsSection(
         }
         when {
             model.showHeader -> {
-                TableHeader(bells = onToggleBus != null)
+                val showBells = showBellColumn(pinnedRows, onToggleBus != null)
+                TableHeader(bells = showBells)
                 pinnedRows.forEach { row ->
                     BusEntryRow(
                         row,
                         pinned = isTrackedBus(row, tripId, tracking),
-                        bell = if (onToggleBus != null) busBell(row, tripId, tracking, trackingPrefs ?: BusTrackingPrefs()) else null,
+                        bell = if (showBells) busBell(row, tripId, tracking, trackingPrefs ?: BusTrackingPrefs()) else null,
+                        showBells = showBells,
                         onToggle = onToggleBus,
                     )
                 }
@@ -557,9 +563,9 @@ private fun EmptyAction(text: String, button: String, onOpen: () -> Unit) {
     }
 }
 
-private const val LINE_WEIGHT = 1.85f
-private const val WAIT_WEIGHT = 1.4f
-private const val CLOCK_WEIGHT = 0.95f
+private const val LINE_WEIGHT = 2.1f
+private const val WAIT_WEIGHT = 1.5f
+private const val CLOCK_WEIGHT = 0.8f
 
 /** 零结果区固定高度：等于首查骨架的高度，骨架 / 文案 / 去配置按钮切换时窗口高度不变。 */
 private val ZERO_RESULT_HEIGHT = 60.dp
@@ -581,8 +587,8 @@ private fun TableHeader(bells: Boolean) {
     }
 }
 
-/** 到站行右侧铃铛列的宽度（含与「到达」列的间距）。 */
-private val ROW_BELL_SLOT = 34.dp
+/** 到站行右侧铃铛列的宽度；紧贴「到达」列，不再额外叠间距，把横向空间还给线路与剩余列。 */
+private val ROW_BELL_SLOT = 28.dp
 
 /** 置顶行左侧竖条：宽 3dp、两端全圆角，线路列让出的 start 内边距 = 竖条宽 + 4dp 间隙。 */
 private val PIN_BAR_WIDTH = 3.dp
@@ -594,7 +600,13 @@ private val PIN_INSET = 7.dp
  * 竖条只画在线路列自己让出的内边距里：剩余 / 到达 / 铃铛列的宽度全由 Row 的 weight 决定，仍与表头对齐。
  */
 @Composable
-private fun BusEntryRow(row: ArrivalLine, bell: BusBell?, pinned: Boolean, onToggle: ((ArrivalLine) -> Unit)?) {
+private fun BusEntryRow(
+    row: ArrivalLine,
+    bell: BusBell?,
+    pinned: Boolean,
+    showBells: Boolean,
+    onToggle: ((ArrivalLine) -> Unit)?,
+) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
     val accent = chipOn()
     // RTL 下线路列在右侧：竖条要画在同一侧，否则会和 start 内边距分居两边
@@ -634,18 +646,17 @@ private fun BusEntryRow(row: ArrivalLine, bell: BusBell?, pinned: Boolean, onTog
             row.arrivalClock ?: "--:--", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline,
             textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.weight(CLOCK_WEIGHT),
         )
-        // 铃铛列：显示行铃铛时每行都占位（无车辆标识的行留空），保证与表头及其余行对齐；
+        // 铃铛列：整列显示时每行都占位（无车辆标识的行留空），保证与表头及其余行对齐；
         // 不可标记时直接置灰（不可点），原因放进无障碍状态描述
-        if (onToggle != null) {
-            Spacer(Modifier.width(6.dp))
+        if (showBells && onToggle != null) {
             if (bell == null) {
-                Spacer(Modifier.width(28.dp))
+                Spacer(Modifier.width(ROW_BELL_SLOT))
             } else {
                 val accent = chipOn()
                 val fg = MaterialTheme.colorScheme.onSurface
                 Box(
                     Modifier
-                        .size(28.dp)
+                        .size(ROW_BELL_SLOT)
                         .clip(RoundedCornerShape(50))
                         .clickable(enabled = bell.enabled, role = Role.Button, onClickLabel = bell.onClickLabel) { onToggle(row) }
                         .semantics {
@@ -822,14 +833,9 @@ private fun TripChip(
                 )
             }
         }
-        if (selected && queryable) {
+        if (selected && queryable && busy) {
             Spacer(Modifier.width(6.dp))
-            if (busy) {
-                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 1.5.dp)
-            } else {
-                Icon(Icons.Default.Refresh, contentDescription = null, tint = accent.copy(alpha = 0.85f),
-                    modifier = Modifier.size(15.dp))
-            }
+            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 1.5.dp)
         }
     }
 }

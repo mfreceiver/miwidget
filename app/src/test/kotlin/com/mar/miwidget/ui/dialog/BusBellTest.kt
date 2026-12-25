@@ -212,6 +212,14 @@ class BusBellTest {
     }
 
     @Test
+    fun `showBellColumn 仅在启用且至少一行有车辆标识时预留`() {
+        assertTrue(showBellColumn(listOf(row(12), row(5, busId = null)), true))
+        assertFalse(showBellColumn(listOf(row(12, busId = null)), true))
+        assertFalse(showBellColumn(listOf(row(12)), false))
+        assertFalse(showBellColumn(emptyList(), true))
+    }
+
+    @Test
     fun `isTrackedBus 要求按车会话 同行程 且 busId 与线路均相等`() {
         assertTrue(isTrackedBus(row(5, busId = "a1"), "am", byBus))
         assertFalse(isTrackedBus(row(5, busId = "a1"), "pm", byBus))
