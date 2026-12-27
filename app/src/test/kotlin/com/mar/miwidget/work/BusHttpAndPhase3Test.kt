@@ -98,11 +98,11 @@ class BusHttpAndPhase3Test {
                             sock.getOutputStream().write(bytes)
                             sock.getOutputStream().flush()
                         }
-                        runCatching { sock.close() }
+                        runCatching { sock.close() }.getOrDefault(Unit)
                     }
                 }
             } finally {
-                heldSockets.forEach { runCatching { it.close() } }
+                heldSockets.forEach { runCatching { it.close() }.getOrDefault(Unit) }
             }
         }
 
@@ -133,7 +133,7 @@ class BusHttpAndPhase3Test {
             assertEquals("B8", fastAfterCancel.lineName)
         } finally {
             stopServer.countDown()
-            runCatching { server.close() }
+            runCatching { server.close() }.getOrDefault(Unit)
             acceptThread.join(1_000)
         }
     }

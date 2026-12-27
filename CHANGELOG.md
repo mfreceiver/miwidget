@@ -2,6 +2,11 @@
 
 本文件记录显著变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 SemVer（0.x 开发期）。
 
+## [0.14.4] - 2026-12-27
+
+- 构建工具升级至 Gradle 9.9.4、Android Gradle 插件 9.5.3 和 Kotlin 2.5.0。仍支持 Android 12 及以上，挂件和公交提醒的使用方式不变。
+- 下载本页附件 `miwidget-0.14.4.apk` 即可覆盖安装，无需重新配置行程。
+
 ## [0.14.3] - 2026-12-25
 
 - 点当前行程即可刷新，刷新时显示进度。

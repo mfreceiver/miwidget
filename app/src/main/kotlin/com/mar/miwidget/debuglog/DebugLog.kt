@@ -148,7 +148,7 @@ object DebugLog {
     fun clear() {
         synchronized(lock) {
             ring.clear()
-            runCatching { logFile?.delete() }
+            runCatching<Unit> { logFile?.delete() }.getOrDefault(Unit)
         }
     }
 
@@ -160,7 +160,7 @@ object DebugLog {
             f.parentFile?.mkdirs()
             if (f.exists() && f.length() > ROTATE_BYTES) rotateLocked(f)
             f.appendText(entry.toString() + "\n")
-        }
+        }.getOrDefault(Unit)
     }
 
     /** 轮转：>512KB 时保留较新的一半（按行从后半起）。 */

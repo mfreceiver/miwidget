@@ -8,22 +8,6 @@
   ],
   "entries": [
     {
-      "ruleId": "AndroidGradlePluginVersion",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"9.4.1\"",
-      "subject": "com.android.application",
-      "count": 1
-    },
-    {
-      "ruleId": "AndroidGradlePluginVersion",
-      "level": "warning",
-      "uri": "gradle/wrapper/gradle-wrapper.properties",
-      "snippet": "https\\://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
-      "subject": "Gradle",
-      "count": 1
-    },
-    {
       "ruleId": "ChromeOsAbiSupport",
       "level": "warning",
       "uri": "app/build.gradle.kts",
@@ -125,38 +109,6 @@
       "uri": "gradle/libs.versions.toml",
       "snippet": "\"1.9.0\"",
       "subject": "org.jetbrains.kotlinx:kotlinx-coroutines-test",
-      "count": 1
-    },
-    {
-      "ruleId": "NewerVersionAvailable",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"2.4.21\"",
-      "subject": "org.jetbrains.kotlin.android",
-      "count": 1
-    },
-    {
-      "ruleId": "NewerVersionAvailable",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"2.4.21\"",
-      "subject": "org.jetbrains.kotlin.jvm",
-      "count": 1
-    },
-    {
-      "ruleId": "NewerVersionAvailable",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"2.4.21\"",
-      "subject": "org.jetbrains.kotlin.plugin.compose",
-      "count": 1
-    },
-    {
-      "ruleId": "NewerVersionAvailable",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"2.4.21\"",
-      "subject": "org.jetbrains.kotlin.plugin.serialization",
       "count": 1
     },
     {

@@ -25,7 +25,7 @@ class QuotaEndpointTest {
 
     @After
     fun tearDown() {
-        runCatching { server.shutdown() }
+        runCatching { server.shutdown() }.getOrDefault(Unit)
     }
 
     // ---------- 规整 ----------

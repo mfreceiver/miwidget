@@ -17,8 +17,9 @@
 
 | 依赖 | 版本 | 备注 |
 | --- | --- | --- |
-| AGP | 9.4.1 | `gradle.properties` 保留 `android.builtInKotlin=false` 与 `android.newDsl=false` |
-| Kotlin | 2.4.21 | `:core` 与 `:app` 均已开启 `allWarningsAsErrors` |
+| Gradle | 9.9.4 | 使用仓库 Wrapper |
+| AGP | 9.5.3 | `gradle.properties` 保留 `android.builtInKotlin=false` 与 `android.newDsl=false` |
+| Kotlin | 2.5.0 | `:core` 与 `:app` 均已开启 `allWarningsAsErrors` |
 | compileSdk / minSdk / targetSdk | 35 / 31 / 34 | Android 12+（MIUI / HyperOS） |
 | Glance | 1.1.1 | `glance-appwidget` + `glance-material` |
 | Jetpack Compose BOM | 2024.10.01 | 用于 `MainActivity` 配置页与 `DetailActivity` 详情弹窗，桌面组件仍为纯 Glance |

@@ -42,8 +42,8 @@ android {
         applicationId = "dev.mar.miwidget"
         minSdk = 31
         targetSdk = 34
-        versionCode = 36
-        versionName = "0.14.3"
+        versionCode = 37
+        versionName = "0.14.4"
 
         // 通信盐值经 local.properties 注入（不入库）。额度凭证无内置种子，全部由用户在设置页录入。
         buildConfigField("String", "CHELAILE_SALT", "\"${secret("miwidget.chelaileSalt")}\"")
@@ -92,6 +92,11 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    constraints {
+        implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.3") {
+            because("Match the runtime Lifecycle version so lint does not load incompatible 2.6.2 checks")
+        }
+    }
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)

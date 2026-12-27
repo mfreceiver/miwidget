@@ -20,7 +20,7 @@ class QuotaSettingsTest {
         val previous = EndpointRead.Valid(credentials, 1)
         val result = QuotaSettings.write(
             endpoint = null,
-            change = { it() },
+            change = { fail("expected persistence failure, got ${it()::class.simpleName}") },
             persist = { throw IOException() },
             read = { previous },
         )
@@ -36,7 +36,7 @@ class QuotaSettingsTest {
             val result = QuotaSettings.write(
                 endpoint = input,
                 change = {
-                    it()
+                    assertEquals(saved, it())
                     throw IOException()
                 },
                 persist = { saved },
@@ -52,7 +52,7 @@ class QuotaSettingsTest {
         val result = QuotaSettings.write(
             endpoint = credentials,
             change = {
-                it()
+                assertEquals(EndpointRead.Valid(credentials, 2), it())
                 throw IOException()
             },
             persist = { EndpointRead.Valid(credentials, 2) },
@@ -88,7 +88,7 @@ class QuotaSettingsTest {
         try {
             QuotaSettings.write(
                 endpoint = credentials,
-                change = { it() },
+                change = { fail("expected cancellation, got ${it()::class.simpleName}") },
                 persist = { throw cancelled },
                 read = { error("unexpected read") },
             )
