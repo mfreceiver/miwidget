@@ -54,9 +54,10 @@ AES/MD5 直接使用 JDK `javax.crypto` / `MessageDigest`，不引入第三方�
    2. `./gradlew assembleRelease` 出签名 APK；
    3. APK 仅本地归档到 `apk/miwidget-<version>.apk`（`.gitignore` 已忽略 `apk/`）；**APK 一律不入 git**——不入库、不 `git add -f`、不刷新入库版 `latest.apk`（2026-11-12 已用 git-filter-repo 清除历史入库 APK 并 force push，勿再引入）；
    4. `adb install -r` 真机安装，按 [TODO.md](TODO.md) 当前批次验收项走查；
-   5. 提交并打 tag `v<version>`，`git push origin master --tags`（仓库已于 2026-12 迁移至 GitHub `mfreceiver/miwidget`，单提交无旧历史，推送须使用 noreply 邮箱 `16054496+mfreceiver@users.noreply.github.com`）；
+   5. 提交并打 tag `v<version>`，`git push origin main --tags`（仓库已于 2026-12 迁移至 GitHub `mfreceiver/miwidget`，单提交无旧历史，推送须使用 noreply 邮箱 `16054496+mfreceiver@users.noreply.github.com`）；
    6. **建 GitHub Release（`github.com/mfreceiver/miwidget`，必须显式创建，push tag 不会自动生成）**：
-      - 推荐使用 `gh release create v<version> apk/miwidget-<version>.apk --title "v<version>" --notes-file ...`（复用本机 `gh auth` 登录态）；
+      - 从唯一的变更事实生成并审阅正文：`python3 scripts/release_notes.py v<version> > /tmp/miwidget-release-notes.md`；核对版本、制品来源及升级事项，缺失或占位内容须先补全。
+      - 使用 `gh release create v<version> apk/miwidget-<version>.apk --title "v<version>" --notes-file /tmp/miwidget-release-notes.md`（复用本机 `gh auth` 登录态）；
       - **发布产物只经 GitHub Release 附件分发，仓库内不出现任何 APK**；
       - 完成后核对 Releases 页面 tag + 附件齐全。
 4. 侧载分发即 Release 页下载 / adb / 文件传输，无商店流程。
