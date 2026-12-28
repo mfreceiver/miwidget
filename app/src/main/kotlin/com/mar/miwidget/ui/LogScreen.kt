@@ -1,5 +1,7 @@
 package com.mar.miwidget.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.provider.MediaStore
 import android.widget.Toast
@@ -28,9 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.mar.miwidget.debuglog.DebugLog
 
@@ -39,7 +39,7 @@ private const val LOG_FILE_NAME = "miwidget-log.txt"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LogScreen(onBack: () -> Unit) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalContext.current.getSystemService(ClipboardManager::class.java)
     val context = LocalContext.current
     var entries by remember { mutableStateOf(DebugLog.snapshot()) }
     var moreActions by remember { mutableStateOf(false) }
@@ -84,7 +84,7 @@ internal fun LogScreen(onBack: () -> Unit) {
                 actions = {
                     TextButton(onClick = { entries = DebugLog.snapshot() }) { Text("刷新") }
                     TextButton(onClick = {
-                        clipboard.setText(AnnotatedString(DebugLog.dump()))
+                        clipboard?.setPrimaryClip(ClipData.newPlainText(null, DebugLog.dump())) ?: return@TextButton
                         Toast.makeText(context, "已复制", Toast.LENGTH_SHORT).show()
                     }) { Text("复制") }
                     Box {

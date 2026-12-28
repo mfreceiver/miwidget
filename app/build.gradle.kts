@@ -26,7 +26,7 @@ val releaseSigningReady = present(relKeystore) && present(relStorePassword) &&
 
 android {
     namespace = "com.mar.miwidget"
-    compileSdk = 35
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     // 密钥经 local.properties → BuildConfig 注入，不进 git（TODO salt/key 注入）。
     buildFeatures { buildConfig = true }
@@ -42,8 +42,8 @@ android {
         applicationId = "dev.mar.miwidget"
         minSdk = 31
         targetSdk = 34
-        versionCode = 37
-        versionName = "0.14.4"
+        versionCode = 38
+        versionName = "0.14.5"
 
         // 通信盐值经 local.properties 注入（不入库）。额度凭证无内置种子，全部由用户在设置页录入。
         buildConfigField("String", "CHELAILE_SALT", "\"${secret("miwidget.chelaileSalt")}\"")
@@ -93,7 +93,7 @@ android {
 dependencies {
     implementation(project(":core"))
     constraints {
-        implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.3") {
+        implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1") {
             because("Match the runtime Lifecycle version so lint does not load incompatible 2.6.2 checks")
         }
     }
@@ -112,6 +112,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.material3)
+    implementation(libs.compose.icons.core)
     implementation(libs.compose.foundation)
 
     testImplementation(libs.junit)

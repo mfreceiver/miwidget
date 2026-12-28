@@ -1,5 +1,7 @@
 package com.mar.miwidget.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,9 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.mar.miwidget.config.TripConfig
@@ -140,7 +140,7 @@ internal fun TripListScreen(
 private fun ImportDialog(onDismiss: () -> Unit, onConfirm: (TripConfig) -> Unit) {
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalContext.current.getSystemService(ClipboardManager::class.java)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("导入行程") },
@@ -157,7 +157,7 @@ private fun ImportDialog(onDismiss: () -> Unit, onConfirm: (TripConfig) -> Unit)
                     supportingText = error?.let { { Text(it) } },
                 )
                 TextButton(onClick = {
-                    clipboard.getText()?.text?.let { text = it; error = null }
+                    clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()?.let { text = it; error = null }
                 }) { Text("从剪贴板粘贴") }
             }
         },
@@ -210,7 +210,7 @@ internal fun TripEditScreen(
     var error by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalContext.current.getSystemService(ClipboardManager::class.java)
 
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -239,7 +239,7 @@ internal fun TripEditScreen(
                 actions = {
                     if (exists) {
                         TextButton(onClick = {
-                            clipboard.setText(AnnotatedString(TripTransfer.encode(trip)))
+                            clipboard?.setPrimaryClip(ClipData.newPlainText(null, TripTransfer.encode(trip))) ?: return@TextButton
                             Toast.makeText(context, "已复制导出串", Toast.LENGTH_SHORT).show()
                         }) { Text("导出") }
                         TextButton(onClick = onDuplicate) { Text("复制") }

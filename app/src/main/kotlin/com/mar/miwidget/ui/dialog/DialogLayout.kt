@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,7 +56,7 @@ internal fun FailureBanner(failure: DialogFailure, onOpenSettings: (() -> Unit)?
 /** 弹窗正文（含底部状态行）的统一高度上限：屏高 68%，夹在 220..420dp。 */
 @Composable
 internal fun dialogBodyMaxHeight(): Dp =
-    (LocalConfiguration.current.screenHeightDp * 0.68f).dp.coerceIn(220.dp, 420.dp)
+    (LocalWindowInfo.current.containerDpSize.height * 0.68f).coerceIn(220.dp, 420.dp)
 
 /**
  * 紧凑正文：窗口矮（横屏、分屏）或字号放大到 1.3 倍以上时为 true。
@@ -66,15 +67,15 @@ internal fun dialogBodyMaxHeight(): Dp =
 @Composable
 internal fun compactDialogBody(): Boolean {
     val config = LocalConfiguration.current
-    return config.screenHeightDp < 700 || config.fontScale >= 1.3f
+    return LocalWindowInfo.current.containerDpSize.height < 700.dp || config.fontScale >= 1.3f
 }
 
 @Composable
-internal fun scrollableDialogBody(): Modifier {
+internal fun Modifier.scrollableDialogBody(): Modifier {
     val scroll = rememberScrollState()
     val surface = MaterialTheme.colorScheme.surface
     val maxHeight = dialogBodyMaxHeight()
-    return Modifier.fillMaxWidth()
+    return fillMaxWidth()
         .heightIn(max = maxHeight)
         .drawWithContent {
             drawContent()

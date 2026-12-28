@@ -111,7 +111,7 @@ fun QuotaDialogContent(
             Spacer(Modifier.height(8.dp))
         }
         Column(
-            scrollableDialogBody(),
+            Modifier.scrollableDialogBody(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             when {

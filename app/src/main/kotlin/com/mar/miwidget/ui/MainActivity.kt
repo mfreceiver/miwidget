@@ -29,6 +29,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -111,7 +112,7 @@ private fun MiwidgetApp(
         LaunchedEffect(request.seq) { if (request.seq > 0) request.page?.let { page = it } }
 
         // 乱序防护：只接受最新一次 refresh 的结果；读失败弹 Toast，不回落默认覆盖。
-        var refreshGen by remember { mutableStateOf(0) }
+        var refreshGen by remember { mutableIntStateOf(0) }
         fun refresh(
             onDone: (List<TripConfig>) -> Unit = {},
             block: suspend (ConfigRepository) -> List<TripConfig>,

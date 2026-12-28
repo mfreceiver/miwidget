@@ -18,22 +18,6 @@
     {
       "ruleId": "GradleDependency",
       "level": "warning",
-      "uri": "app/build.gradle.kts",
-      "snippet": "compileSdk = 35",
-      "subject": "compileSdk",
-      "count": 1
-    },
-    {
-      "ruleId": "GradleDependency",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"1.1.1\"",
-      "subject": "androidx.datastore:datastore-preferences",
-      "count": 1
-    },
-    {
-      "ruleId": "GradleDependency",
-      "level": "warning",
       "uri": "gradle/libs.versions.toml",
       "snippet": "\"1.1.1\"",
       "subject": "androidx.glance:glance-appwidget",
@@ -45,14 +29,6 @@
       "uri": "gradle/libs.versions.toml",
       "snippet": "\"1.1.1\"",
       "subject": "androidx.glance:glance-material",
-      "count": 1
-    },
-    {
-      "ruleId": "GradleDependency",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"1.15.0\"",
-      "subject": "androidx.core:core-ktx",
       "count": 1
     },
     {
@@ -72,43 +48,11 @@
       "count": 1
     },
     {
-      "ruleId": "GradleDependency",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"2024.10.01\"",
-      "subject": "androidx.compose:compose-bom",
-      "count": 1
-    },
-    {
       "ruleId": "NewerVersionAvailable",
       "level": "warning",
       "uri": "gradle/libs.versions.toml",
       "snippet": "\"1.7.3\"",
       "subject": "org.jetbrains.kotlinx:kotlinx-serialization-json",
-      "count": 1
-    },
-    {
-      "ruleId": "NewerVersionAvailable",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"1.9.0\"",
-      "subject": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
-      "count": 1
-    },
-    {
-      "ruleId": "NewerVersionAvailable",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"1.9.0\"",
-      "subject": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
-      "count": 1
-    },
-    {
-      "ruleId": "NewerVersionAvailable",
-      "level": "warning",
-      "uri": "gradle/libs.versions.toml",
-      "snippet": "\"1.9.0\"",
-      "subject": "org.jetbrains.kotlinx:kotlinx-coroutines-test",
       "count": 1
     },
     {

@@ -27,6 +27,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -68,8 +70,8 @@ internal fun QuotaDisplayControls() {
     val editable = display != null && !saving
     var renaming by remember { mutableStateOf<Pair<String, Long>?>(null) }
     var gesture by remember { mutableStateOf<QuotaDisplaySettings.SortGesture?>(null) }
-    var gestureRevision by remember { mutableStateOf(0L) }
-    var dragDistance by remember { mutableStateOf(0f) }
+    var gestureRevision by remember { mutableLongStateOf(0L) }
+    var dragDistance by remember { mutableFloatStateOf(0f) }
     val itemHeight = 68.dp
     val itemSpacing = 4.dp
     val itemStep = with(LocalDensity.current) { (itemHeight + itemSpacing).toPx() }

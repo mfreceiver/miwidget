@@ -357,7 +357,7 @@ fun BusDialogContent(
             // 车次区拿剩下的份额；两者都用 fill = false，内容少时各自按内容高度收，不留空白。
             // 未选行程（ChooseTrip）时整个结果区不参与排版：行程区成为唯一权重子项，可以用满剩余高度。
             if (showResults) {
-                Column(Modifier.weight(1f - tripsShare, fill = false).then(scrollableDialogBody())) {
+                Column(Modifier.weight(1f - tripsShare, fill = false).scrollableDialogBody()) {
                     ResultsSection(
                         model = model,
                         failure = failure,

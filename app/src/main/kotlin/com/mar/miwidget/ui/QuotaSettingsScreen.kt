@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -21,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,6 +33,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,8 +44,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.mar.miwidget.client.quota.QuotaConfigException
 import com.mar.miwidget.client.quota.QuotaEndpoint
@@ -104,11 +107,11 @@ internal fun QuotaSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var urlText by remember { mutableStateOf("") }
-    var tokenText by remember { mutableStateOf("") }
+    val tokenState = remember { TextFieldState() }
     var tokenVisible by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf(QuotaSettingsStatus.Loading) }
-    var readAttempt by remember { mutableStateOf(0) }
+    var readAttempt by remember { mutableIntStateOf(0) }
     var writing by remember { mutableStateOf(false) }
     var writeError by remember { mutableStateOf<String?>(null) }
     val probe = remember(scope) { QuotaSettingsProbe(scope) }
@@ -120,7 +123,7 @@ internal fun QuotaSettingsScreen(onBack: () -> Unit) {
         if (writing) return
         val saved = status == QuotaSettingsStatus.Configured
         val draftUrl = urlText
-        val draftToken = tokenText
+        val draftToken = tokenState.text.toString()
         probe.start {
             val stored = if (saved) QuotaSettings.readVersioned(context) else null
             currentCoroutineContext().ensureActive()
@@ -143,7 +146,7 @@ internal fun QuotaSettingsScreen(onBack: () -> Unit) {
         writeError = null
         probe.invalidate()
         val url = urlText
-        val token = tokenText
+        val token = tokenState.text.toString()
         scope.launch {
             val action = if (clear) "清空" else "保存"
             try {
@@ -155,7 +158,7 @@ internal fun QuotaSettingsScreen(onBack: () -> Unit) {
                 status = quotaSettingsStatus(result.actual)
                 if (result.status != QuotaSettings.WriteStatus.NotWritten || status == QuotaSettingsStatus.Configured) {
                     urlText = ""
-                    tokenText = ""
+                    tokenState.clearText()
                     tokenVisible = false
                 }
                 when (result.status) {
@@ -184,7 +187,7 @@ internal fun QuotaSettingsScreen(onBack: () -> Unit) {
                 actions = {
                     if (status == QuotaSettingsStatus.Unconfigured) {
                         TextButton(
-                            enabled = !writing && urlText.isNotBlank() && tokenText.isNotBlank(),
+                            enabled = !writing && urlText.isNotBlank() && tokenState.text.isNotBlank(),
                             onClick = { changeCredentials(clear = false) },
                         ) { Text("保存") }
                     }
@@ -227,21 +230,20 @@ internal fun QuotaSettingsScreen(onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     )
-                    OutlinedTextField(
-                        value = tokenText,
-                        onValueChange = {
-                            if (!writing) {
-                                tokenText = it
+                    OutlinedSecureTextField(
+                        state = tokenState,
+                        inputTransformation = {
+                            if (writing) {
+                                revertAllChanges()
+                            } else {
                                 writeError = null
                                 probe.invalidate()
                             }
                         },
                         enabled = !writing,
                         label = { Text("Bearer Token") },
-                        singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        textObfuscationMode = if (tokenVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                         trailingIcon = {
                             TextButton(
                                 onClick = { tokenVisible = !tokenVisible },
@@ -250,7 +252,7 @@ internal fun QuotaSettingsScreen(onBack: () -> Unit) {
                         },
                     )
                     OutlinedButton(
-                        enabled = !probing && !writing && urlText.isNotBlank() && tokenText.isNotBlank(),
+                        enabled = !probing && !writing && urlText.isNotBlank() && tokenState.text.isNotBlank(),
                         onClick = { runProbe() },
                     ) { Text(if (probing) "测试中…" else "测试连接") }
                 }
