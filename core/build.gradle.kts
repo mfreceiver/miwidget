@@ -23,6 +23,8 @@ dependencies {
     testImplementation(libs.mockwebserver)
 }
 
+val coreProjectExtensions = extensions
+
 tasks.register("verifyPureJvm") {
     val targetCfgNames = listOf("compileClasspath", "runtimeClasspath", "testCompileClasspath", "testRuntimeClasspath")
     inputs.files(targetCfgNames.map { configurations.named(it) })
@@ -36,7 +38,7 @@ tasks.register("verifyPureJvm") {
             "com.android.dynamic-feature",
             "org.jetbrains.kotlin.android",
         )
-        if (extensions.findByName("android") != null || forbiddenPlugins.any { plugins.hasPlugin(it) }) {
+        if (coreProjectExtensions.findByName("android") != null || forbiddenPlugins.any { plugins.hasPlugin(it) }) {
             throw GradleException(":core must remain pure JVM (Android plugin/extension detected)")
         }
         val forbiddenPrefixes = listOf("androidx.", "com.android.", "com.google.android.")

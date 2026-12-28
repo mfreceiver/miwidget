@@ -2,22 +2,20 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 coreKtx = "1.20.0"
-glance = "1.1.1"
+glance = "1.2.0"
 coroutines = "1.11.0"
-serializationJson = "1.7.3"
-okhttp = "4.12.0"
+serializationJson = "1.13.0"
+okhttp = "5.5.1"
 datastore = "1.3.0"
-workManager = "2.10.0"
-activityCompose = "1.9.3"
+workManager = "2.12.0"
+activityCompose = "1.13.1"
 composeBom = "2026.12.00"
 junit = "4.13.2"
-mockwebserver = "4.12.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
-androidx-glance-material = { group = "androidx.glance", name = "glance-material", version.ref = "glance" }
-androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workManager" }
+androidx-work-runtime = { group = "androidx.work", name = "work-runtime", version.ref = "workManager" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -34,7 +32,6 @@ mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", versio
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

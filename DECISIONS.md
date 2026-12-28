@@ -26,7 +26,7 @@
 
 - **决策**：
   - 业务层联网闹钟（`TimepointScheduler`）与重绘闹钟（`RerenderScheduler`）仅使用 `AlarmManager` 非精确闹钟，不申请 `SCHEDULE_EXACT_ALARM`。
-  - `androidx.work:work-runtime-ktx` 保留在 `:app` 依赖中（`app/build.gradle.kts`），仅用于维护 Glance widget session 及其既有数据库兼容，业务定时任务不得新建 Worker。
+  - `androidx.work:work-runtime` 保留在 `:app` 依赖中（`app/build.gradle.kts`），仅用于维护 Glance widget session 及其既有数据库兼容，业务定时任务不得新建 Worker。
 - **状态**：已落地。
 
 ## ADR-06：下线 2×2 小组件与时窗自动切换（0.12.0+）

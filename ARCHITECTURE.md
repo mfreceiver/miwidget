@@ -26,7 +26,7 @@
   - `com.mar.miwidget.ui`：
     - 配置主入口：`MainActivity`、`TripScreens`、`QuotaSettingsScreen`、`QuotaDisplaySection`、`LogScreen`；共享视觉与弹窗推导模型位于 `Theme`、`Palette`、`Dims`、`Fmt`、`QuotaScale`、`Spinner`、`DialogModels`、`DialogText`。
     - 详情弹窗（`ui.dialog`）：`DetailActivity`、`DetailScreen`、`BusDialogContent`、`QuotaDialogContent`、`DialogActions`、`DialogSession`、`DialogSort` 等。
-    - 桌面小组件（Glance）：`ui.one.MiWidget1x1`（1×1 按钮）、`ui.half.MiWidget2x1` / `HalfContent`（2×1 条块），共用 `ui.strip`（`Shared`、`StripText`、`QuotaBar`、`WidgetQuota`）。
+    - 桌面小组件（Glance，WorkManager 仅用于组件会话）：`ui.one.MiWidget1x1`（1×1 按钮）、`ui.half.MiWidget2x1` / `HalfContent`（2×1 条块），共用 `ui.strip`（`Shared`、`StripText`、`QuotaBar`、`WidgetQuota`）。
   - `com.mar.miwidget.debuglog`：`DebugLog`（统一同步锁覆盖内存环形缓冲 + 文件落盘/轮转/清空/快照，按 Unicode 码点与 UTF-8 字节预算截断避免半字符 `\uFFFD`）。
 
 ### 层级约束与依赖门禁（已清零循环债务）

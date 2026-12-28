@@ -166,9 +166,9 @@ class QuotaClient(
         }
         val contentType = diagnosticContentType(resp.header("Content-Type"))
         val length = resp.header("Content-Length")?.toLongOrNull()?.takeIf { it >= 0 }
-            ?: resp.body?.contentLength()?.takeIf { it >= 0 }
+            ?: resp.body.contentLength().takeIf { it >= 0 }
         val contentLength = length?.toString() ?: "unknown"
-        val body = resp.body?.string().orEmpty()
+        val body = resp.body.string()
         if (!resp.isSuccessful) {
             logLine("$attemptStatus contentType=$contentType len=$contentLength")
             throw QuotaHttpException(code)

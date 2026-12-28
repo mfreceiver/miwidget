@@ -44,7 +44,7 @@ class CancellableCallTest {
         server.enqueue(MockResponse().setBody("hi"))
         val (r, source) = client().newCall(Request.Builder().url(server.url("/")).get().build())
             .executeCancellable { resp ->
-                val source = resp.body!!.source()
+                val source = resp.body.source()
                 source.readUtf8() to source
             }
         assertEquals("hi", r)
@@ -56,7 +56,7 @@ class CancellableCallTest {
         runBlocking(Dispatchers.IO) {
             val job = async {
                 client().newCall(Request.Builder().url(server.url("/")).get().build())
-                    .executeCancellable { resp -> resp.use { it.body!!.string() } }
+                    .executeCancellable { resp -> resp.use { it.body.string() } }
                 error("should not return normally")
             }
             Thread.sleep(200) // 让 execute 进入阻塞读
@@ -76,7 +76,7 @@ class CancellableCallTest {
             try {
                 withTimeout(6_000) {
                     client().newCall(Request.Builder().url(server.url("/")).get().build())
-                        .executeCancellable { resp -> resp.use { it.body!!.string() } }
+                        .executeCancellable { resp -> resp.use { it.body.string() } }
                 }
                 fail("expected IOException from callTimeout")
             } catch (_: IOException) {
@@ -105,10 +105,10 @@ class CancellableCallTest {
             val job = async {
                 c.executeCancellable { resp ->
                     response.complete(resp)
-                    resp.body!!.source().readUtf8()
+                    resp.body.source().readUtf8()
                 }
             }
-            val source = withTimeout(5_000) { response.await() }.body!!.source()
+            val source = withTimeout(5_000) { response.await() }.body.source()
             job.cancel()
             try {
                 withTimeout(5_000) { job.await() }

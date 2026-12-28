@@ -119,7 +119,7 @@ class ChelaileClient(
     internal fun readResponse(resp: okhttp3.Response): LineRealtime {
         log("HTTP ${resp.code}")
         if (!resp.isSuccessful) throw ChelaileHttpException(resp.code)
-        val body = resp.body?.string() ?: throw ChelaileException("empty body")
+        val body = resp.body.string()
         return parseEnvelope(body)
     }
 

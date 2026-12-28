@@ -18,17 +18,18 @@
 | 依赖 | 版本 | 备注 |
 | --- | --- | --- |
 | Gradle | 9.9.4 | 使用仓库 Wrapper |
-| AGP | 9.5.3 | `gradle.properties` 保留 `android.builtInKotlin=false` 与 `android.newDsl=false` |
+| AGP | 9.5.3 | 使用新 DSL 和内置 Kotlin，`:core` 仍用 Kotlin JVM 插件 |
 | Kotlin | 2.5.0 | `:core` 与 `:app` 均已开启 `allWarningsAsErrors` |
 | compileSdk / minSdk / targetSdk | 37.2 / 31 / 34 | Android 12+（MIUI / HyperOS） |
 | AndroidX Core KTX / Lifecycle Runtime KTX | 1.20.0 / 2.11.1 | Lifecycle 通过依赖约束对齐 |
-| Glance | 1.1.1 | `glance-appwidget` + `glance-material` |
+| Glance | 1.2.0 | `glance-appwidget` |
+| Activity Compose | 1.13.1 | 配置页与详情弹窗 |
 | Jetpack Compose BOM | 2026.12.00 | 用于 `MainActivity` 配置页与 `DetailActivity` 详情弹窗，桌面组件仍为纯 Glance |
 | DataStore Preferences | 1.3.0 | 本地持久化配置与 `UiState` |
 | kotlinx-coroutines | 1.11.0 | 协程并发与测试 |
-| kotlinx-serialization-json | 1.7.3 | 配置与接口 JSON 编解码 |
-| OkHttp | 4.12.0 | chelaile / gpt-relay 请求 |
-| WorkManager | 2.10.0 | 仅作 Glance widget session 运行时依赖与 DB 兼容保留，业务不使用 Worker |
+| kotlinx-serialization-json | 1.13.0 | 配置与接口 JSON 编解码 |
+| OkHttp / MockWebServer | 5.5.1 | chelaile / gpt-relay 请求 |
+| WorkManager | 2.12.0 | 仅作 Glance widget session 运行时依赖与 DB 兼容保留，业务不使用 Worker |
 
 AES/MD5 直接使用 JDK `javax.crypto` / `MessageDigest`，不引入第三方加密库。
 

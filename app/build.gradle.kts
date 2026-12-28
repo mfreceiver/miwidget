@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -42,8 +41,8 @@ android {
         applicationId = "dev.mar.miwidget"
         minSdk = 31
         targetSdk = 34
-        versionCode = 38
-        versionName = "0.14.5"
+        versionCode = 39
+        versionName = "0.14.6"
 
         // 通信盐值经 local.properties 注入（不入库）。额度凭证无内置种子，全部由用户在设置页录入。
         buildConfigField("String", "CHELAILE_SALT", "\"${secret("miwidget.chelaileSalt")}\"")
@@ -101,9 +100,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.glance.material)
     // Glance uses WorkManager for widget sessions. Keep the runtime and DB schema compatible with installed releases.
-    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
